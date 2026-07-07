@@ -64,6 +64,10 @@ ul {
 }
 
 li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
   padding: 10px;
   border-bottom: 1px solid #ddd;
   text-align: left;
@@ -76,4 +80,19 @@ li:last-child {
 .error {
   color: #d32f2f;
   font-weight: bold;
+}
+
+.delete-button {
+  background-color: #d32f2f;
+  color: #fff;
+  padding: 6px 12px;
+}
+
+.delete-button:hover {
+  background-color: #b71c1c;
+}
+
+.delete-button:disabled {
+  background-color: #ef9a9a;
+  cursor: not-allowed;
 }

@@ -6,6 +6,7 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [newItem, setNewItem] = useState('');
+  const [deletingItemId, setDeletingItemId] = useState(null);
 
   useEffect(() => {
     fetchData();
@@ -49,9 +50,31 @@ function App() {
       const result = await response.json();
       setData([...data, result]);
       setNewItem('');
+      setError(null);
     } catch (err) {
       setError('Error adding item: ' + err.message);
       console.error('Error adding item:', err);
+    }
+  };
+
+  const handleDelete = async (id) => {
+    try {
+      setDeletingItemId(id);
+      const response = await fetch(`/api/items/${id}`, {
+        method: 'DELETE',
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to delete item');
+      }
+
+      setData((prevData) => prevData.filter((item) => item.id !== id));
+      setError(null);
+    } catch (err) {
+      setError('Error deleting item: ' + err.message);
+      console.error('Error deleting item:', err);
+    } finally {
+      setDeletingItemId(null);
     }
   };
 
@@ -84,7 +107,17 @@ function App() {
             <ul>
               {data.length > 0 ? (
                 data.map((item) => (
-                  <li key={item.id}>{item.name}</li>
+                  <li key={item.id}>
+                    <span>{item.name}</span>
+                    <button
+                      type="button"
+                      className="delete-button"
+                      onClick={() => handleDelete(item.id)}
+                      disabled={deletingItemId === item.id}
+                    >
+                      {deletingItemId === item.id ? 'Deleting...' : 'Delete'}
+                    </button>
+                  </li>
                 ))
               ) : (
                 <p>No items found. Add some!</p>
